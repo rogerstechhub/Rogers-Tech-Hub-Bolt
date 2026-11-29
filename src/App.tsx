@@ -7,6 +7,7 @@ import ScrollToTop from '@/components/ScrollToTop';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import ScrollTopButton from '@/components/ScrollTopButton';
 import AIAssistant from '@/components/AIAssistant';
+import VisitorTracker from '@/components/VisitorTracker';
 
 import Home from '@/pages/Home';
 import About from '@/pages/About';
@@ -47,6 +48,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <ScrollToTop />
+        <VisitorTracker />
         <div className="min-h-screen flex flex-col">
           <Navbar />
           <main className="flex-1">

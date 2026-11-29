@@ -99,12 +99,14 @@ function Overview() {
   const reviews = useCount('reviews', 'pending');
   const support = useCount('support');
   const users = useCount('profiles');
+  const visits = useCount('website_visits');
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatCard label="Inquiries" value={inquiries} icon={Mail} />
       <StatCard label="Pending reviews" value={reviews} icon={Star} />
       <StatCard label="Support tickets" value={support} icon={MessageSquare} />
-      <StatCard label="Users" value={users} icon={Users} />
+      <StatCard label="Registered members" value={users} icon={Users} />
+      <StatCard label="Website visits" value={visits} icon={Activity} />
     </div>
   );
 }
