@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f6f7;
+  --fg: #0e1736;
+  --fg-soft: #4d5057;
+  --border: #e6e7e9;
+  --accent: #1569f0;
+}
+
+.dark {
+  --bg: #080d1f;
+  --bg-soft: #0e1736;
+  --fg: #f6f6f7;
+  --fg-soft: #a9abb1;
+  --border: #1b2c66;
+  --accent: #54adff;
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+::selection { background: rgba(21,105,240,0.25); }
+
+/* Focus ring */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(120,130,160,0.4); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(120,130,160,0.6); }
+
+@layer components {
+  .container-content { @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-accent-600 text-white hover:bg-accent-700 shadow-soft hover:shadow-glow; }
+  .btn-secondary { @apply btn bg-navy-800 text-white hover:bg-navy-700 dark:bg-navy-700 dark:hover:bg-navy-600; }
+  .btn-outline { @apply btn border border-border bg-transparent hover:bg-bg-soft text-fg; }
+  .btn-ghost { @apply btn bg-transparent hover:bg-bg-soft text-fg; }
+  .btn-whatsapp { @apply btn bg-success-600 text-white hover:bg-success-700; }
+  .card { @apply rounded-2xl border border-border bg-white dark:bg-navy-900/60 shadow-soft; }
+  .card-hover { @apply transition-transform duration-200 hover:-translate-y-1 hover:shadow-card; }
+  .input { @apply w-full rounded-xl border border-border bg-white dark:bg-navy-950/50 px-4 py-2.5 text-sm text-fg focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30 transition; }
+  .input::placeholder { color: var(--fg-soft); opacity: 0.7; }
+  .label { @apply block text-sm font-medium text-fg mb-1.5; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .section { @apply py-16 sm:py-20 lg:py-24; }
+  .h1 { @apply font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight; }
+  .h2 { @apply font-display text-3xl sm:text-4xl font-bold tracking-tight; }
+  .h3 { @apply font-display text-xl sm:text-2xl font-semibold; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-widest text-accent-600 dark:text-accent-400; }
+  .prose-content h1, .prose-content h2, .prose-content h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: var(--fg); margin-top: 1.5em; margin-bottom: 0.5em; }
+  .prose-content p { margin: 1em 0; }
+  .prose-content a { color: var(--accent); text-decoration: underline; }
+  .link { @apply text-accent-600 dark:text-accent-400 hover:underline underline-offset-2; }
+}
+
+@layer utilities {
+  .bg-bg { background-color: var(--bg); }
+  .bg-bg-soft { background-color: var(--bg-soft); }
+  .text-fg { color: var(--fg); }
+  .text-fg-soft { color: var(--fg-soft); }
+  .border-border { border-color: var(--border); }
+  .text-accent { color: var(--accent); }
+  .bg-accent { background-color: var(--accent); }
+  .gradient-hero {
+    background-image: radial-gradient(60% 80% at 80% 0%, rgba(43,139,255,0.18), transparent 60%),
+                      radial-gradient(50% 70% at 0% 20%, rgba(21,105,240,0.12), transparent 60%);
+  }
+  .grid-bg {
+    background-image: linear-gradient(rgba(120,130,160,0.07) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(120,130,160,0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, rgba(120,130,160,0.06) 25%, rgba(120,130,160,0.15) 37%, rgba(120,130,160,0.06) 63%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}

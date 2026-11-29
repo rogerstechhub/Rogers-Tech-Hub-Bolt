@@ -1,0 +1,2 @@
+[functions.rogers-hub-assistant]
+verify_jwt = false

@@ -1,0 +1,58 @@
+ROGERS TECH HUB — PROJECT INSTRUCTIONS
+
+Project identity
+
+- Website: Rogers Tech Hub
+- Domain: rogerstechhub.vercel.app
+- Developer: Rogers
+- Location: Uganda
+- Email: rogerstechhub744@gmail.com
+- WhatsApp: +256 741 798579
+
+Technology stack
+
+- React + TypeScript + Vite
+- Tailwind CSS
+- Supabase for backend, database and authentication
+- Vercel for deployment
+
+Development rules
+
+1. Inspect existing files before changing anything.
+2. Do not unnecessarily delete working features, pages, database data or integrations.
+3. Use reusable, clean, maintainable components.
+4. Ensure every page works on mobile, tablet and desktop.
+5. Use "/lib/db" for database queries.
+6. Use the existing "useAuth" hook for authentication.
+7. Connect features to real Supabase data. Never use fake data to pretend a feature works.
+8. Protect admin pages using server-side authorization and appropriate database policies.
+9. Never expose API keys, passwords or secrets.
+10. Fix broken links, errors, missing pages, navigation, forms and functionality.
+11. Test changes before claiming completion.
+12. Keep the website professional, modern, fast, accessible and SEO-optimized.
+
+Design
+
+Create a premium, world-class technology website with a modern responsive design, dark and light modes, professional typography, elegant animations, polished cards, clean navigation and consistent branding.
+
+Website features
+
+Continuously improve and maintain:
+
+- Home, About, Services, Pricing and Portfolio.
+- Projects, Gallery, Blog, Community and Partners.
+- Reviews and website rating system.
+- Contact and Project Planner.
+- Login, Registration, Email Verification and Password Recovery.
+- Member and Admin dashboards.
+- Rogers Hub AI Assistant.
+- Newsletter, Search, Notifications and Support.
+- PWA installation, SEO, privacy and accessibility.
+
+Website integrity
+
+Preserve existing projects, videos, images, partners and content. Ensure video playback works. Do not invent testimonials, prices, statistics or customer records.
+
+Working approach
+
+Work directly on the connected project. Complete changes rather than leaving placeholders. Resolve errors, test functionality, and maintain compatibility with Supabase and Vercel. Prioritize finishing incomplete features and improving the entire website consistently.
