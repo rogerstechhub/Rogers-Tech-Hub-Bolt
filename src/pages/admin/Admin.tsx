@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
-import { LayoutDashboard, FolderOpen, Image, FileText, Users, Star, Mail, HelpCircle, Settings, Megaphone, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, Image, FileText, Users, Activity, Star, Mail, HelpCircle, Settings, Megaphone, MessageSquare } from 'lucide-react';
 import Seo from '@/components/Seo';
 import { useAuth } from '@/context/AuthContext';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
