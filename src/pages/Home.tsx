@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Play, Star, Sparkles, Check, Users, Clock, Code2, Globe, Shield, Zap } from 'lucide-react';
+import { ArrowRight, Star, Sparkles, Check, Users, Clock, Code2, Globe, Shield, Zap, Layers, Smartphone, TrendingUp } from 'lucide-react';
 import Seo from '@/components/Seo';
 import ServiceCard from '@/components/ServiceCard';
 import Newsletter from '@/components/Newsletter';
@@ -30,7 +30,7 @@ const PROCESS = [
 export default function Home() {
   const [currency, setCurrency] = useState<'USD' | 'UGX'>('USD');
   const featured = PROJECTS.filter(p => p.featured);
-  const faqOpen = useState<number | null>(0);
+  const [faqOpen, setFaqOpen] = useState<number | null>(0);
 
   return (
     <>
@@ -55,22 +55,27 @@ export default function Home() {
 
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1 }} className="relative">
             <div className="card overflow-hidden p-0 shadow-card">
-              <div className="aspect-video bg-navy-900 relative grid place-items-center">
-                <img src="https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Developer workspace" className="absolute inset-0 h-full w-full object-cover opacity-70" loading="eager" />
-                <button className="relative z-10 h-16 w-16 rounded-full bg-white/90 text-navy-900 grid place-items-center hover:scale-105 transition shadow-glow" aria-label="Play developer video">
-                  <Play className="h-7 w-7 ml-0.5" />
-                </button>
-                <div className="absolute bottom-3 left-3 right-3 z-10 text-white">
-                  <p className="text-sm font-semibold">Meet Rogers — Developer & Founder</p>
-                  <p className="text-xs text-white/80">2 min intro video</p>
+              <div className="relative min-h-[340px] sm:min-h-[420px] overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-accent-900 p-6 sm:p-8">
+                <div className="absolute inset-0 grid-bg opacity-30" />
+                <div className="relative flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-white/80 text-xs"><span className="h-2 w-2 rounded-full bg-success-500" /> DIGITAL STUDIO · UGANDA</div>
+                  <span className="badge bg-white/10 text-white border border-white/10">Available for projects</span>
+                </div>
+                <div className="relative mt-10 sm:mt-14">
+                  <p className="text-accent-300 text-sm font-semibold tracking-widest uppercase">Your vision, online</p>
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mt-3 max-w-md">Beautiful websites. Smart solutions. Real growth.</h2>
+                  <p className="text-white/70 mt-4 max-w-sm text-sm">Designed for mobile, built for performance, and made to help your business stand out.</p>
+                </div>
+                <div className="relative grid grid-cols-2 gap-3 mt-8">
+                  {[{icon:Layers,label:'Custom design'},{icon:Smartphone,label:'Mobile-first'},{icon:Shield,label:'Secure build'},{icon:TrendingUp,label:'Growth-ready'}].map(({icon:Icon,label})=><div key={label} className="rounded-xl border border-white/10 bg-white/5 backdrop-blur px-3 py-3 flex items-center gap-2 text-white text-sm"><Icon className="h-4 w-4 text-accent-300 shrink-0"/>{label}</div>)}
                 </div>
               </div>
-              <div className="p-4 flex items-center gap-3">
-                <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=200" alt="Rogers" className="h-10 w-10 rounded-full object-cover" />
-                <div><p className="text-sm font-semibold">Rogers</p><p className="text-xs text-fg-soft">Founder · Full-stack developer</p></div>
+              <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+                <div><p className="text-sm font-semibold">Rogers Tech Hub</p><p className="text-xs text-fg-soft">Web design · Development · Digital solutions</p></div>
+                <Link to="/portfolio" className="btn-primary text-sm">Explore our work <ArrowRight className="h-4 w-4"/></Link>
               </div>
             </div>
-            <div className="absolute -top-4 -right-4 card px-3 py-2 text-xs font-medium animate-float">⚡ Fast delivery</div>
+            <div className="absolute -top-4 -right-2 card px-3 py-2 text-xs font-medium animate-float">⚡ Performance-focused</div>
           </motion.div>
         </div>
       </section>
@@ -223,12 +228,12 @@ export default function Home() {
           <div className="text-center mb-10"><span className="eyebrow">FAQ</span><h2 className="h2 mt-2">Frequently asked questions</h2></div>
           <div className="grid gap-3">
             {FAQS.slice(0, 6).map((f, i) => (
-              <details key={i} className="card p-5 group" open={faqOpen[0] === i}>
-                <summary className="cursor-pointer list-none flex items-center justify-between font-semibold">
-                  {f.q}<span className="text-accent-600 group-open:rotate-45 transition">+</span>
-                </summary>
-                <p className="text-sm text-fg-soft mt-3">{f.a}</p>
-              </details>
+              <div key={i} className="card p-5">
+                <button type="button" onClick={() => setFaqOpen(faqOpen === i ? null : i)} aria-expanded={faqOpen === i} className="w-full text-left flex items-center justify-between gap-4 font-semibold">
+                  {f.q}<span className="text-accent-600 text-xl transition-transform" style={{ transform: faqOpen === i ? 'rotate(45deg)' : 'rotate(0deg)' }}>+</span>
+                </button>
+                {faqOpen === i && <p className="text-sm text-fg-soft mt-3">{f.a}</p>}
+              </div>
             ))}
           </div>
           <div className="text-center mt-8"><Link to="/faq" className="btn-outline">All FAQs</Link></div>
