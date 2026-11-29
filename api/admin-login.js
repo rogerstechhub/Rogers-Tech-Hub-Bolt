@@ -1,18 +1,1 @@
-const crypto = require("node:crypto");
-const COOKIE = "rh_admin_session";
-const MAX_AGE = 8 * 60 * 60;
-function safeEqual(a,b){const x=Buffer.from(String(a));const y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y)}
-function sign(value,secret){return crypto.createHmac("sha256",secret).update(value).digest("base64url")}
-module.exports = (req,res) => {
-  if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({error:"Method not allowed."})}
-  const origin=req.headers.origin;
-  if(origin){try{if(new URL(origin).host!==req.headers.host)return res.status(403).json({error:"Request rejected."})}catch{return res.status(403).json({error:"Request rejected."})}}
-  const {ADMIN_EMAIL,ADMIN_PASSWORD,ADMIN_SESSION_SECRET}=process.env;
-  if(!ADMIN_EMAIL||!ADMIN_PASSWORD||!ADMIN_SESSION_SECRET)return res.status(503).json({error:"Admin login is not configured yet. Add the admin settings in Vercel."});
-  const body=typeof req.body==="object"&&req.body?req.body:{};
-  if(!safeEqual(String(body.email||"").trim().toLowerCase(),ADMIN_EMAIL.trim().toLowerCase())||!safeEqual(String(body.password||""),ADMIN_PASSWORD))return res.status(401).json({error:"Email or password is incorrect."});
-  const payload=Buffer.from(JSON.stringify({exp:Date.now()+MAX_AGE*1000,role:"admin"})).toString("base64url");
-  const token=payload+"."+sign(payload,ADMIN_SESSION_SECRET);
-  res.setHeader("Set-Cookie",COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+MAX_AGE);
-  return res.status(200).json({ok:true});
-};
+const crypto=require("node:crypto");const eq=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y)};const sign=(v,s)=>crypto.createHmac("sha256",s).update(v).digest("base64url");module.exports=async(req,res)=>{if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({error:"Method not allowed"})}const origin=req.headers.origin;if(origin){try{if(new URL(origin).host!==req.headers.host)return res.status(403).json({error:"Rejected"})}catch(e){return res.status(403).json({error:"Rejected"})}}const {ADMIN_EMAIL,ADMIN_PASSWORD,ADMIN_SESSION_SECRET,RESEND_API_KEY}=process.env;if(!ADMIN_EMAIL||!ADMIN_PASSWORD||!ADMIN_SESSION_SECRET||!RESEND_API_KEY)return res.status(503).json({error:"Configure admin email, password, session secret and Resend API key in Vercel"});const b=req.body||{};if(!eq(String(b.email||"").trim().toLowerCase(),ADMIN_EMAIL.trim().toLowerCase())||!eq(b.password||"",ADMIN_PASSWORD))return res.status(401).json({error:"Email or password is incorrect"});const code=String(crypto.randomInt(100000,1000000)),exp=Date.now()+600000,hash=crypto.createHmac("sha256",ADMIN_SESSION_SECRET).update(code).digest("hex"),payload=Buffer.from(JSON.stringify({email:ADMIN_EMAIL,hash,exp})).toString("base64url"),token=payload+"."+sign(payload,ADMIN_SESSION_SECRET);try{const mail=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:process.env.ADMIN_EMAIL_FROM||"Rogers Tech Hub <onboarding@resend.dev>",to:[ADMIN_EMAIL],subject:"Your Rogers Tech Hub admin verification code",html:"<h2>Admin verification</h2><p>Your login code:</p><h1 style='letter-spacing:6px'>"+code+"</h1><p>Expires in 10 minutes.</p>"})});if(!mail.ok)return res.status(502).json({error:"Email delivery failed. Check Resend configuration and sender verification"});res.setHeader("Set-Cookie","rh_admin_otp="+token+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600");return res.status(200).json({ok:true,message:"Verification code sent to your admin email"})}catch(e){return res.status(502).json({error:"Email service error"})}};
