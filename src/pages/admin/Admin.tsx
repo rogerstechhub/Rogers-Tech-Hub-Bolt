@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
-import { LayoutDashboard, FolderOpen, Image, FileText, Users, Activity, Star, Mail, HelpCircle, Settings, Megaphone, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, Image, FileText, Users, Activity, Star, Mail, HelpCircle, Settings, Megaphone, MessageSquare, Check, Trash2 } from 'lucide-react';
 import Seo from '@/components/Seo';
 import { useAuth } from '@/context/AuthContext';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
@@ -66,9 +66,9 @@ function AdminPanel({ tab }: { tab: Tab }) {
   }
   switch (tab) {
     case 'overview': return <Overview />;
-    case 'inquiries': return <Inquiries />;
+    case 'inquiries': return <RecordManager table="inquiries" title="Inquiries" statuses={['new','contacted','in_progress','closed']} />;
     case 'reviews': return <ReviewsModeration />;
-    case 'support': return <SupportPanel />;
+    case 'support': return <RecordManager table="support" title="Support tickets" statuses={['open','in_progress','resolved','closed']} />;
     case 'users': return <UsersPanel />;
     default: return <Placeholder tab={tab} />;
   }
@@ -140,6 +140,17 @@ function UsersPanel() {
   useEffect(() => { supabase.from('profiles').select('*').order('created_at', { ascending: false }).then(({ data }) => setItems(data || [])); }, []);
   if (items.length === 0) return <Empty label="users" />;
   return <div className="grid gap-3">{items.map(u => <div key={u.id} className="card p-4 flex items-center justify-between"><div><p className="font-semibold">{u.full_name || 'Unnamed'}</p><p className="text-sm text-fg-soft">{u.email}</p></div><span className="badge bg-accent-600/10 text-accent-600 capitalize">{u.role}</span></div>)}</div>;
+}
+
+ 
+function RecordManager({table,title,statuses}:{table:'inquiries'|'support',title:string,statuses:string[]}) {
+ const [items,setItems]=useState<any[]>([]); const [error,setError]=useState('');
+ async function load(){const {data,error}=await supabase.from(table).select('*').order('created_at',{ascending:false});if(error)setError(error.message);else setItems(data||[]);}
+ useEffect(()=>{load();},[table]);
+ async function change(id:string,status:string){const {error}=await supabase.from(table).update({status}).eq('id',id);if(error)setError(error.message);else load();}
+ async function remove(id:string){if(!confirm('Delete this record?'))return;const {error}=await supabase.from(table).delete().eq('id',id);if(error)setError(error.message);else load();}
+ return <div className="grid gap-3"><h2 className="h2">{title}</h2>{error&&<p className="text-sm text-error-600">{error}</p>}{items.length===0&&!error&&<Empty label={title.toLowerCase()}/>}
+ {items.map(i=><article key={i.id} className="card p-4"><p className="font-semibold">{i.name} · {i.topic||i.project_type||'Message'}</p><p className="text-sm text-fg-soft">{i.email} · {i.created_at?new Date(i.created_at).toLocaleString():''}</p><p className="mt-2 text-sm whitespace-pre-wrap">{i.description||i.message}</p><div className="flex flex-wrap gap-2 mt-3"><select className="input max-w-48" value={i.status||statuses[0]} onChange={e=>change(i.id,e.target.value)}>{statuses.map(s=><option key={s} value={s}>{s.replaceAll('_',' ')}</option>)}</select><button className="btn-outline text-xs" onClick={()=>remove(i.id)}><Trash2 className="h-4 w-4"/>Delete</button></div></article>)}</div>;
 }
 
 function Placeholder({ tab }: { tab: Tab }) {
