@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
-      if (s?.user) loadProfile(s.user.id);
+      if (s?.user) { setLoading(true); loadProfile(s.user.id).finally(() => setLoading(false)); }
       else { setProfile(null); setLoading(false); }
     });
     return () => { active = false; sub.subscription.unsubscribe(); };
