@@ -36,6 +36,7 @@ import ForgotPassword from '@/pages/auth/ForgotPassword';
 import ResetPassword from '@/pages/auth/ResetPassword';
 import AccountRecovery from '@/pages/auth/AccountRecovery';
 import Dashboard from '@/pages/dashboard/Dashboard';
+import Admin from '@/pages/admin/Admin';
 import Profile from '@/pages/dashboard/Profile';
 import Privacy from '@/pages/legal/Privacy';
 import Terms from '@/pages/legal/Terms';
@@ -80,6 +81,7 @@ export default function App() {
               <Route path="/account-recovery" element={<AccountRecovery />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/profile" element={<Profile />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/cookies" element={<Cookies />} />
