@@ -89,7 +89,7 @@ export default function Admin(){
  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return !q?rows:rows.filter(row=>Object.values(row).some(v=>String(v??'').toLowerCase().includes(q)))},[rows,query]);
  const openEdit=(row:RowData|null)=>{setEditing(row);setDraft(row?{...row}:{section:section==='projects'?'projects':'pages',title:'',slug:'',content:'',published:false,metadata:{}})};
  const saveContent=async()=>{
-  const isExisting=Boolean(draft.id);const payload={...draft,updated_at:new Date().toISOString()};delete payload.id;delete payload.created_at;
+  const isExisting=Boolean(draft.id);const payload: RowData={...draft,updated_at:new Date().toISOString()};delete payload.id;delete payload.created_at;
   const q=isExisting?(supabase as any).from('cms_content').update(payload).eq('id',draft.id):(supabase as any).from('cms_content').insert(payload);
   const {error:e}=await q;if(e){setError(e.message);return}await audit(isExisting?'update':'create','cms_content',draft.id,{title:draft.title});setEditing(null);setNotice('Content saved successfully.');await load();
  };
