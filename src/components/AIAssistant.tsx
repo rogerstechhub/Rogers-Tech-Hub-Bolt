@@ -62,7 +62,7 @@ export default function AIAssistant() {
       </button>
 
       {open && (
-        <div className="fixed bottom-24 left-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm card overflow-hidden animate-fade-up">
+        <div className="fixed bottom-24 left-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm max-h-[calc(100dvh-7.5rem)] card overflow-hidden flex flex-col animate-fade-up">
           <div className="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-9 w-9 rounded-full bg-accent-600 grid place-items-center"><Sparkles className="h-5 w-5" /></div>
@@ -77,7 +77,7 @@ export default function AIAssistant() {
             </div>
           </div>
 
-          <div ref={scrollRef} className="h-72 overflow-y-auto p-3 space-y-3 bg-bg-soft">
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-3 space-y-3 bg-bg-soft">
             {messages.map((m, i) => (
               <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
                 <div className={cn('max-w-[85%] rounded-2xl px-3 py-2 text-sm', m.role === 'user' ? 'bg-accent-600 text-white rounded-br-sm' : 'bg-white dark:bg-navy-800 text-fg rounded-bl-sm border border-border')}>
