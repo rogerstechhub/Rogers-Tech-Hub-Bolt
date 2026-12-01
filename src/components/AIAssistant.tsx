@@ -39,12 +39,13 @@ export default function AIAssistant() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}` },
         body: JSON.stringify({ messages: next.slice(-10) }),
       });
-      if (!res.ok) throw new Error('Request failed');
+      if (!res.ok) { const failure = await res.json().catch(() => ({})); throw new Error(failure.reply || 'The assistant is temporarily unavailable. Please try again.'); }
       const data = await res.json();
       const reply = data.reply || data.message || "I'm sorry, I couldn't generate a response right now. Please try again or contact us via WhatsApp.";
       setMessages(m => [...m, { role: 'assistant', content: reply }]);
-    } catch {
-      setMessages(m => [...m, { role: 'assistant', content: "I'm having trouble connecting right now. You can reach Rogers directly on WhatsApp or email — happy to help there!" }]);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "I'm having trouble connecting right now. Please try again.";
+      setMessages(m => [...m, { role: 'assistant', content: message }]);
     } finally {
       setBusy(false);
     }
