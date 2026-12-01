@@ -11,7 +11,7 @@ type Tab = 'overview' | 'projects' | 'gallery' | 'blog' | 'users' | 'reviews' | 
 export default function Admin() {
   const { user, profile, loading } = useAuth();
   const [tab, setTab] = useState<Tab>('overview');
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (loading) return <div className="section container-content"><div className="card p-8 shimmer h-64 rounded-2xl" /></div>;
   if (!user) return <Navigate to="/login" state={{ from: '/admin' }} replace />;
@@ -41,14 +41,14 @@ export default function Admin() {
             <p className="text-fg-soft mt-2">Manage users, projects, content and inquiries.</p>
           </div>
           <div className="grid lg:grid-cols-[220px_1fr] gap-6">
-            <aside className="card p-3 self-start lg:sticky lg:top-20">
+            <aside className="card p-3 self-start lg:sticky lg:top-20"><button className="btn-outline w-full lg:hidden mb-3" onClick={() => setMobileMenuOpen(v => !v)} aria-expanded={mobileMenuOpen}>{mobileMenuOpen ? 'Hide' : 'Show'} admin navigation</button><div className={mobileMenuOpen ? 'block' : 'hidden lg:block'}>
               <nav className="grid gap-1">
                 {tabs.map(t => (
-                  <button key={t.id} onClick={() => setTab(t.id)} className={cn('flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-left', tab === t.id ? 'bg-accent-600 text-white' : 'text-fg-soft hover:bg-bg-soft')}>
+                  <button key={t.id} onClick={() => { setTab(t.id); setMobileMenuOpen(false); }} className={cn('flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-left', tab === t.id ? 'bg-accent-600 text-white' : 'text-fg-soft hover:bg-bg-soft')}>
                     <t.icon className="h-4 w-4" /> {t.label}
                   </button>
                 ))}
-              </nav>
+              </nav></div>
             </aside>
             <div className="min-h-[60vh]">
               <AdminPanel tab={tab} />
@@ -75,7 +75,7 @@ function AdminPanel({ tab }: { tab: Tab }) {
   }
 }
 
-function StatCard({ label, value, icon: Icon }: { label: string; value: number; icon: any }) {
+function StatCard({ label, value, icon: Icon }: { label: string; value: number | string; icon: any }) {
   return (
     <div className="card p-5">
       <Icon className="h-5 w-5 text-accent-600 mb-2" />
