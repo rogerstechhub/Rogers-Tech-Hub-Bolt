@@ -18,7 +18,7 @@ export default function AIAssistant() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: 'assistant', content: "Hi! I'm the Rogers Hub Assistant. Ask me about our services, pricing, portfolio, or anything about Rogers Tech Hub." },
+    { role: 'assistant', content: "Hi! I'm the Rogers Tech Hub Assistant. Ask me about our services, pricing, portfolio, or anything about Rogers Tech Hub." },
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +54,7 @@ export default function AIAssistant() {
     <>
       <button
         onClick={() => setOpen(v => !v)}
-        aria-label="Open Rogers Hub Assistant"
+        aria-label="Open Rogers Tech Hub Assistant"
         className="fixed bottom-5 left-5 z-40 btn-secondary h-14 w-14 rounded-full shadow-card"
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-6 w-6" />}
@@ -66,12 +66,12 @@ export default function AIAssistant() {
             <div className="flex items-center gap-2">
               <div className="h-9 w-9 rounded-full bg-accent-600 grid place-items-center"><Sparkles className="h-5 w-5" /></div>
               <div>
-                <p className="text-sm font-semibold">Rogers Hub Assistant</p>
-                <p className="text-xs text-navy-200">Online · typically replies instantly</p>
+                <p className="text-sm font-semibold">Rogers Tech Hub Assistant</p>
+                <p className="text-xs text-navy-200">Website assistant</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={() => setMessages([{ role: 'assistant', content: "Hi! I'm the Rogers Hub Assistant. How can I help?" }])} aria-label="Clear chat" className="p-1.5 rounded-lg hover:bg-white/10"><Trash2 className="h-4 w-4" /></button>
+              <button onClick={() => setMessages([{ role: 'assistant', content: "Hi! I'm the Rogers Tech Hub Assistant. How can I help?" }])} aria-label="Clear chat" className="p-1.5 rounded-lg hover:bg-white/10"><Trash2 className="h-4 w-4" /></button>
               <button onClick={() => setOpen(false)} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10"><X className="h-4 w-4" /></button>
             </div>
           </div>
@@ -116,7 +116,7 @@ export default function AIAssistant() {
           </div>
           <div className="px-3 pb-2 flex items-center justify-between text-xs">
             <Link to="/contact" className="link" onClick={() => setOpen(false)}>Contact page</Link>
-            <a href={whatsappText('Hello, I was chatting with the Rogers Hub Assistant and need more help.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-success-600 hover:underline">
+            <a href={whatsappText('Hello, I was chatting with the Rogers Tech Hub Assistant and need more help.')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-success-600 hover:underline">
               <MessageCircle className="h-3 w-3" /> WhatsApp handoff
             </a>
           </div>
