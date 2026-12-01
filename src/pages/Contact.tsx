@@ -6,16 +6,15 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
-  const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'error' | 'fallback'>('idle');
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setStatus('loading');
     try {
-      if (isSupabaseConfigured) {
-        const { error } = await supabase.from('inquiries').insert({ name: form.name, email: form.email, description: form.message, source: 'contact', project_type: form.subject || 'General' });
-        if (error) throw error;
-      }
+      if (!isSupabaseConfigured) { setStatus('fallback'); return; }
+      const { error } = await supabase.from('inquiries').insert({ name: form.name, email: form.email, description: form.message, source: 'contact', project_type: form.subject || 'General' });
+      if (error) throw error;
       setStatus('ok');
     } catch { setStatus('error'); }
   }
@@ -49,7 +48,16 @@ export default function Contact() {
               </div>
             </div>
             <div className="lg:col-span-2">
-              {status === 'ok' ? (
+              {status === 'fallback' ? (
+                <div className="card p-8 text-center">
+                  <MessageCircle className="h-12 w-12 text-success-600 mx-auto mb-4" />
+                  <h2 className="h2 mb-2">Your message hasn't been submitted yet</h2>
+                  <p className="text-fg-soft mb-5">The contact form is temporarily unavailable. Send your message directly using WhatsApp or email below.</p>
+                  <a className="btn-primary justify-self-center mb-3" href={whatsappText(`Hello Rogers Tech Hub,\\nName: ${form.name}\\nEmail: ${form.email}\\nSubject: ${form.subject || 'General'}\\nMessage: ${form.message}`)} target="_blank" rel="noreferrer">Send via WhatsApp <MessageCircle className="h-4 w-4" /></a>
+                  <a className="btn-outline" href={`mailto:${SITE.email}?subject=${encodeURIComponent(form.subject || 'Contact enquiry')}&body=${encodeURIComponent(`Name: ${form.name}\\nEmail: ${form.email}\\n\\n${form.message}`)}`}>Send via email</a>
+                  <button onClick={() => setStatus('idle')} className="btn-outline mt-4">Return to form</button>
+                </div>
+              ) : status === 'ok' ? (
                 <div className="card p-8 text-center">
                   <div className="h-12 w-12 rounded-full bg-success-100 text-success-600 grid place-items-center mx-auto mb-4"><Check className="h-6 w-6" /></div>
                   <h2 className="h2 mb-2">Message sent!</h2>
@@ -65,7 +73,7 @@ export default function Contact() {
                   <div><label className="label" htmlFor="c-subject">Subject</label><input id="c-subject" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className="input" /></div>
                   <div><label className="label" htmlFor="c-msg">Message *</label><textarea id="c-msg" required value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="input min-h-32" /></div>
                   <button className="btn-primary justify-self-start" disabled={status === 'loading'}>Send message <Send className="h-4 w-4" /></button>
-                  {status === 'error' && <p className="text-sm text-error-600">Something went wrong. Please email us directly.</p>}
+                  {status === 'error' && <p className="text-sm text-error-600">Your message was not saved. Please try again or contact us directly by email or WhatsApp.</p>}
                 </form>
               )}
             </div>
