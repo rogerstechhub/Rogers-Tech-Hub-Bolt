@@ -21,3 +21,7 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+# Environment secrets and local configuration
+.env
+.env.*
+!.env.example
