@@ -12,12 +12,14 @@ export default function Register() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     if (form.password !== form.confirm) { setError('Passwords do not match'); return; }
     if (form.password.length < 6) { setError('Password must be at least 6 characters'); return; }
+    if (!acceptedTerms) { setError('Please accept the Terms of Service and Privacy Policy.'); return; }
     setLoading(true);
     const { error } = await signUp(form.email, form.password, form.name);
     setLoading(false);
@@ -56,6 +58,7 @@ export default function Register() {
               <div><label className="label" htmlFor="r-email">Email</label><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-soft" /><input id="r-email" type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input pl-9" /></div></div>
               <div><label className="label" htmlFor="r-pass">Password</label><div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-soft" /><input id="r-pass" type="password" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} className="input pl-9" /></div></div>
               <div><label className="label" htmlFor="r-cpass">Confirm password</label><div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-fg-soft" /><input id="r-cpass" type="password" required value={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.value })} className="input pl-9" /></div></div>
+              <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} className="mt-1" /><span>I agree to the <Link to="/terms" className="link">Terms of Service</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>.</span></label>
               {error && <p className="text-sm text-error-600">{error}</p>}
               <button className="btn-primary w-full" disabled={loading}>{loading ? 'Creating...' : 'Create account'}</button>
             </form>
