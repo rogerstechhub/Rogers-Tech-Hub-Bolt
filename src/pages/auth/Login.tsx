@@ -108,7 +108,7 @@ export default function Login() {
             ) : (
               <form onSubmit={verifyCode} className="grid gap-4">
                 <p className="text-sm text-fg-soft">We requested a 6-digit verification code for <strong>{email}</strong>. {isAdminLogin ? 'This code is required before administrator access is granted.' : 'Enter it below to finish signing in.'}</p>
-                <div><label className="label" htmlFor="l-code">Email verification code</label><input id="l-code" className="input text-center tracking-[0.35em] text-lg" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} pattern="[0-9]{6}" value={code} onChange={e => setCode(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" /></div>
+                <div><label className="label" htmlFor="l-code">Email verification code</label><input id="l-code" className="input text-center tracking-[0.35em] text-lg" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} pattern="[0-9]{6}" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" /></div>
                 <button className="btn-primary w-full" disabled={loading}>{loading ? 'Verifying…' : (isAdminLogin ? 'Verify and open admin dashboard' : 'Verify and sign in')}</button>
                 <button type="button" className="btn-outline w-full" disabled={loading} onClick={resendCode}>Resend verification code</button>
                 <button type="button" className="text-sm underline" disabled={loading} onClick={() => { setStage('password'); setCode(''); setError(null); setNotice(''); }}>Back to password</button>
