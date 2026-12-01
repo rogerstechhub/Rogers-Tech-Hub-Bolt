@@ -19,12 +19,14 @@ const nav: {id:Section;label:string;icon:any;group:string}[] = [
  {id:'projects',label:'Projects & portfolio',icon:FolderKanban,group:'Content'},
  {id:'inquiries',label:'Customer inquiries',icon:Mail,group:'Business'},
  {id:'reviews',label:'Reviews & ratings',icon:Star,group:'Business'},
- {id:'support',label:'Support tickets',icon:MessageSquare,group:'Business'},\n {id:'email',label:'Email & campaigns',icon:Mail,group:'Business'},
+ {id:'support',label:'Support tickets',icon:MessageSquare,group:'Business'},
+ {id:'email',label:'Email & campaigns',icon:Mail,group:'Business'},
  {id:'members',label:'Members & access',icon:Users,group:'People'},
  {id:'analytics',label:'Analytics',icon:BarChart3,group:'System'},
  {id:'notifications',label:'Notifications',icon:Bell,group:'System'},
  {id:'settings',label:'Site settings',icon:Settings,group:'System'},
- {id:'audit',label:'Audit logs',icon:History,group:'System'},\n {id:'ai',label:'AI assistant',icon:Bot,group:'System'},
+ {id:'audit',label:'Audit logs',icon:History,group:'System'},
+ {id:'ai',label:'AI assistant',icon:Bot,group:'System'},
 ];
 const modules: Record<'content'|'projects'|'inquiries'|'reviews'|'support', {table:string;title:string;columns:string[];editable:string[];status?:string}> = {
  content:{table:'cms_content',title:'Website content',columns:['title','section','slug','published','updated_at'],editable:['title','section','slug','content','published'],status:'published'},
