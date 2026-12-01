@@ -1,185 +1,156 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import {
-  Activity, ArrowUpRight, Bell, CheckCircle2, ChevronRight, Clock3,
-  Command, LayoutDashboard, LogOut, Menu, RefreshCw, Search, ShieldCheck,
-  Users, UserRound, X, Zap
+  Activity, ArrowUpRight, Bell, BookOpen, CheckCircle2, ChevronRight, Clock3,
+  Command, FileText, FolderKanban, Image, LayoutDashboard, LogOut, Mail,
+  Menu, MessageSquare, RefreshCw, Search, Settings, ShieldCheck, Star,
+  Users, UserRound, X, Zap, BarChart3, History, Plus, Save, Trash2, ExternalLink
 } from 'lucide-react';
 import Seo from '@/components/Seo';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 
-type Member = {
-  id: string;
-  full_name: string | null;
-  email: string | null;
-  role: string | null;
-  created_at: string | null;
-};
-
-type Section = 'overview' | 'members' | 'system';
-
-const navItems: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'members', label: 'Members', icon: Users },
-  { id: 'system', label: 'System', icon: Activity },
+type Section = 'overview'|'content'|'projects'|'inquiries'|'reviews'|'support'|'members'|'analytics'|'notifications'|'settings'|'audit';
+type RowData = Record<string, any>;
+type Member = { id:string; full_name:string|null; email:string|null; role:string|null; created_at:string|null };
+const nav: {id:Section;label:string;icon:any;group:string}[] = [
+ {id:'overview',label:'Overview',icon:LayoutDashboard,group:'Workspace'},
+ {id:'content',label:'Website CMS',icon:FileText,group:'Content'},
+ {id:'projects',label:'Projects & portfolio',icon:FolderKanban,group:'Content'},
+ {id:'inquiries',label:'Customer inquiries',icon:Mail,group:'Business'},
+ {id:'reviews',label:'Reviews & ratings',icon:Star,group:'Business'},
+ {id:'support',label:'Support tickets',icon:MessageSquare,group:'Business'},
+ {id:'members',label:'Members & access',icon:Users,group:'People'},
+ {id:'analytics',label:'Analytics',icon:BarChart3,group:'System'},
+ {id:'notifications',label:'Notifications',icon:Bell,group:'System'},
+ {id:'settings',label:'Site settings',icon:Settings,group:'System'},
+ {id:'audit',label:'Audit logs',icon:History,group:'System'},
 ];
-
-function dateLabel(value?: string | null) {
-  if (!value) return 'Date unavailable';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-export default function Admin() {
-  const { user, profile, loading: authLoading, signOut } = useAuth();
-  const [section, setSection] = useState<Section>('overview');
-  const [members, setMembers] = useState<Member[]>([]);
-  const [totalMembers, setTotalMembers] = useState(0);
-  const [loadingData, setLoadingData] = useState(true);
-  const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
-  const [mobileNav, setMobileNav] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-
-  const loadData = useCallback(async () => {
-    setLoadingData(true);
-    setError('');
-    const [countResult, membersResult] = await Promise.all([
-      supabase.from('profiles').select('id', { count: 'exact', head: true }),
-      supabase.from('profiles')
-        .select('id, full_name, email, role, created_at')
-        .order('created_at', { ascending: false })
-        .limit(100),
-    ]);
-    if (countResult.error || membersResult.error) {
-      setError('Some dashboard data could not be loaded. Check that your Supabase profiles table has admin read access (RLS policies).');
-    } else {
-      setTotalMembers(countResult.count ?? 0);
-      setMembers((membersResult.data ?? []) as Member[]);
-      setLastUpdated(new Date());
-    }
-    setLoadingData(false);
-  }, []);
-
-  useEffect(() => {
-    if (!authLoading && user && profile?.role === 'admin') void loadData();
-  }, [authLoading, user, profile?.role, loadData]);
-
-  const filteredMembers = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return members;
-    return members.filter(member =>
-      (member.full_name || '').toLowerCase().includes(term) ||
-      (member.email || '').toLowerCase().includes(term) ||
-      (member.role || '').toLowerCase().includes(term)
-    );
-  }, [members, query]);
-
-  if (authLoading) {
-    return <div className="min-h-[70vh] grid place-items-center p-6"><div className="card p-8 w-full max-w-md"><div className="shimmer h-5 rounded w-2/3 mb-4" /><div className="shimmer h-3 rounded w-full mb-2" /><div className="shimmer h-3 rounded w-4/5" /></div></div>;
-  }
-  if (!user) return <Navigate to="/login" state={{ from: '/admin' }} replace />;
-  if (profile?.role !== 'admin') return <Navigate to="/dashboard" replace />;
-
-  const adminName = profile.full_name || user.email?.split('@')[0] || 'Administrator';
-  const adminInitial = adminName.slice(0, 1).toUpperCase();
-  const admins = members.filter(member => member.role === 'admin').length;
-  const regularMembers = Math.max(totalMembers - admins, 0);
-
-  return (
-    <>
-      <Seo title="Admin Control Center" description="Secure Rogers Tech Hub administration dashboard." path="/admin" />
-      <div className="min-h-[calc(100vh-4rem)] bg-[#f4f7fc] text-slate-900 dark:bg-[#080f20] dark:text-slate-100">
-        <div className="mx-auto flex w-full max-w-[1600px]">
-          {mobileNav && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden" onClick={() => setMobileNav(false)} />}
-          <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white px-5 py-6 transition-transform dark:border-white/10 dark:bg-[#0d172b] lg:sticky lg:top-16 lg:z-10 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`}>
-            <div className="flex items-center justify-between">
-              <Link to="/" className="flex items-center gap-3" onClick={() => setMobileNav(false)}>
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20"><Command className="h-5 w-5" /></span>
-                <span><strong className="block text-sm tracking-tight">Rogers Tech Hub</strong><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">Control center</span></span>
-              </Link>
-              <button className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 lg:hidden" onClick={() => setMobileNav(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
-            </div>
-            <div className="mt-10">
-              <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">Workspace</p>
-              <nav className="grid gap-1">
-                {navItems.map(item => {
-                  const Icon = item.icon;
-                  const active = section === item.id;
-                  return <button key={item.id} onClick={() => { setSection(item.id); setMobileNav(false); }} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${active ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5'}`}><Icon className="h-[18px] w-[18px]" />{item.label}{active && <ChevronRight className="ml-auto h-4 w-4" />}</button>;
-                })}
-              </nav>
-            </div>
-            <div className="mt-auto rounded-2xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-400/15 dark:bg-blue-400/5">
-              <div className="mb-2 flex items-center gap-2 text-blue-700 dark:text-blue-300"><ShieldCheck className="h-4 w-4" /><span className="text-xs font-bold">Protected workspace</span></div>
-              <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">Admin access is restricted to accounts with the admin role.</p>
-              <Link to="/" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300">View public website <ArrowUpRight className="h-3 w-3" /></Link>
-            </div>
-          </aside>
-
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
-            <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <button className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 lg:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
-                <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-600">Administration</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{section === 'overview' ? 'Overview' : section === 'members' ? 'Members' : 'System status'}</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Welcome back, {adminName}.</p></div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => void loadData()} disabled={loadingData} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"><RefreshCw className={`h-4 w-4 ${loadingData ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Refresh</span></button>
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 dark:border-white/10 dark:bg-white/5"><span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">{adminInitial}</span><span className="hidden max-w-36 truncate text-xs font-semibold sm:block">{adminName}</span></div>
-                <button onClick={() => void signOut()} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 transition hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:bg-white/5" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
-              </div>
-            </header>
-
-            {error && <div role="alert" className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200"><Bell className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
-
-            {section === 'overview' && <>
-              <div className="mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#10295b] via-[#174a9d] to-[#176fe5] p-6 text-white shadow-xl shadow-blue-900/10 sm:p-8">
-                <div className="flex flex-wrap items-end justify-between gap-5">
-                  <div className="max-w-xl"><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Admin session active</span><h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Your business, at a glance.</h2><p className="mt-2 max-w-lg text-sm leading-6 text-blue-100">A clear view of your Rogers Tech Hub membership and platform administration.</p></div>
-                  <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur"><p className="text-xs text-blue-100">Signed in as</p><p className="mt-1 max-w-64 truncate text-sm font-semibold">{user.email}</p><p className="mt-1 text-[11px] text-blue-100">Email and verification-code login</p></div>
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {[
-                  { label: 'Total accounts', value: totalMembers, note: 'Profiles in your platform', icon: Users, tint: 'bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300' },
-                  { label: 'Member accounts', value: regularMembers, note: 'Standard member profiles', icon: UserRound, tint: 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300' },
-                  { label: 'Administrator accounts', value: admins, note: 'Accounts with admin role', icon: ShieldCheck, tint: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' },
-                ].map(stat => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#101d33]"><div className="flex items-start justify-between"><div><p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p><p className="mt-3 text-3xl font-bold tracking-tight">{loadingData ? '—' : stat.value.toLocaleString()}</p></div><span className={`grid h-11 w-11 place-items-center rounded-xl ${stat.tint}`}><Icon className="h-5 w-5" /></span></div><p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{stat.note}</p></div>; })}
-              </div>
-              <div className="mt-7 grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-                <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#101d33]">
-                  <div className="mb-5 flex items-center justify-between gap-3"><div><h3 className="font-bold">Recently registered</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Latest member profiles</p></div><button onClick={() => setSection('members')} className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-300">View all</button></div>
-                  {members.slice(0, 5).map(member => <div key={member.id} className="flex items-center gap-3 border-t border-slate-100 py-3 first:border-0 dark:border-white/5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-200">{(member.full_name || member.email || 'M').slice(0, 1).toUpperCase()}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{member.full_name || 'Unnamed member'}</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">{member.email || 'No email recorded'}</p></div><span className="hidden text-xs text-slate-400 sm:block">{dateLabel(member.created_at)}</span></div>)}
-                  {!loadingData && members.length === 0 && <p className="py-8 text-center text-sm text-slate-500">No member profiles found.</p>}
-                  {loadingData && <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="shimmer h-12 rounded-xl" />)}</div>}
-                </section>
-                <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#101d33]">
-                  <div className="mb-5 flex items-center gap-2"><Zap className="h-4 w-4 text-blue-600" /><h3 className="font-bold">Quick actions</h3></div>
-                  <button onClick={() => setSection('members')} className="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50/60 dark:border-white/5 dark:hover:border-blue-400/20 dark:hover:bg-blue-400/5"><Users className="h-5 w-5 text-blue-600" /><span className="flex-1"><strong className="block text-sm">Manage members</strong><small className="text-xs text-slate-500 dark:text-slate-400">Search and review registered accounts</small></span><ChevronRight className="h-4 w-4 text-slate-400" /></button>
-                  <button onClick={() => void loadData()} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-slate-100 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50/60 dark:border-white/5 dark:hover:border-blue-400/20 dark:hover:bg-blue-400/5"><RefreshCw className="h-5 w-5 text-blue-600" /><span className="flex-1"><strong className="block text-sm">Refresh dashboard</strong><small className="text-xs text-slate-500 dark:text-slate-400">Fetch the latest profile data</small></span><ChevronRight className="h-4 w-4 text-slate-400" /></button>
-                  <div className="mt-5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Clock3 className="h-4 w-4" />{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for first data refresh'}</div>
-                </section>
-              </div>
-            </>}
-
-            {section === 'members' && <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#101d33]">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">Member directory</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Review registered accounts. Showing up to 100 most recent profiles.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-400/10 dark:text-blue-300">{totalMembers} total</span></div>
-              <div className="relative mb-5 max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name, email or role…" className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-white/10 dark:bg-white/5" /></div>
-              <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400 dark:border-white/10"><th className="pb-3 font-semibold">Member</th><th className="pb-3 font-semibold">Role</th><th className="pb-3 font-semibold">Joined</th><th className="pb-3 font-semibold">Account ID</th></tr></thead><tbody>{filteredMembers.map(member => <tr key={member.id} className="border-b border-slate-50 last:border-0 dark:border-white/5"><td className="py-4"><div className="font-semibold">{member.full_name || 'Unnamed member'}</div><div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{member.email || 'No email'}</div></td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${member.role === 'admin' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'}`}>{member.role || 'member'}</span></td><td className="py-4 text-slate-500 dark:text-slate-400">{dateLabel(member.created_at)}</td><td className="py-4 font-mono text-xs text-slate-400">{member.id.slice(0, 8)}…</td></tr>)}</tbody></table></div>
-              {!loadingData && filteredMembers.length === 0 && <div className="py-12 text-center"><Users className="mx-auto h-8 w-8 text-slate-300" /><p className="mt-3 text-sm font-semibold">No matching members</p><p className="mt-1 text-xs text-slate-500">Try another name, email or role.</p></div>}
-              {loadingData && <p className="py-8 text-center text-sm text-slate-500">Loading member profiles…</p>}
-            </section>}
-
-            {section === 'system' && <section className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#101d33]"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"><CheckCircle2 className="h-5 w-5" /></span><div><h2 className="font-bold">Admin authorization</h2><p className="text-xs text-slate-500 dark:text-slate-400">Current session access</p></div></div><p className="mt-5 text-sm text-slate-600 dark:text-slate-300">Your signed-in profile has the admin role. Access to this page is checked against the profile role.</p></div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#101d33]"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300"><ShieldCheck className="h-5 w-5" /></span><div><h2 className="font-bold">Email verification</h2><p className="text-xs text-slate-500 dark:text-slate-400">Authentication flow</p></div></div><p className="mt-5 text-sm text-slate-600 dark:text-slate-300">The website login requires an email and password followed by a one-time email verification code before granting access.</p></div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#101d33] md:col-span-2"><h2 className="font-bold">Platform links</h2><div className="mt-4 flex flex-wrap gap-3"><Link to="/dashboard" className="btn-outline">Member dashboard <ArrowUpRight className="h-4 w-4" /></Link><Link to="/" className="btn-outline">Public website <ArrowUpRight className="h-4 w-4" /></Link><a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="btn-outline">Supabase console <ArrowUpRight className="h-4 w-4" /></a></div></div>
-            </section>}
-            <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400 dark:border-white/10"><span>© {new Date().getFullYear()} Rogers Tech Hub · Admin workspace</span><span>Secure administration</span></footer>
-          </main>
-        </div>
-      </div>
-    </>
-  );
+const modules: Record<'content'|'projects'|'inquiries'|'reviews'|'support', {table:string;title:string;columns:string[];editable:string[];status?:string}> = {
+ content:{table:'cms_content',title:'Website content',columns:['title','section','slug','published','updated_at'],editable:['title','section','slug','content','published'],status:'published'},
+ projects:{table:'cms_content',title:'Portfolio projects',columns:['title','section','slug','published','updated_at'],editable:['title','section','slug','content','published'],status:'published'},
+ inquiries:{table:'inquiries',title:'Customer inquiries',columns:['name','email','project_type','budget','status','created_at'],editable:['status'],status:'status'},
+ reviews:{table:'reviews',title:'Customer reviews',columns:['name','rating','comment','approved','created_at'],editable:['approved'],status:'approved'},
+ support:{table:'support',title:'Support tickets',columns:['name','email','topic','status','created_at'],editable:['status'],status:'status'},
+};
+const pretty=(v:any)=>v===null||v===undefined?'—':typeof v==='boolean'?(v?'Yes':'No'):String(v);
+const date=(v:any)=>v?new Date(v).toLocaleString(): '—';
+const panel='rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101d33]';
+const input='w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5';
+export default function Admin(){
+ const {user,profile,loading:authLoading,signOut}=useAuth();
+ const [section,setSection]=useState<Section>('overview');
+ const [rows,setRows]=useState<RowData[]>([]);
+ const [members,setMembers]=useState<Member[]>([]);
+ const [counts,setCounts]=useState<Record<string,number>>({});
+ const [visits,setVisits]=useState<RowData[]>([]);
+ const [logs,setLogs]=useState<RowData[]>([]);
+ const [settings,setSettings]=useState<RowData[]>([]);
+ const [notifications,setNotifications]=useState<RowData[]>([]);
+ const [loading,setLoading]=useState(false);
+ const [error,setError]=useState('');
+ const [query,setQuery]=useState('');
+ const [mobileNav,setMobileNav]=useState(false);
+ const [editing,setEditing]=useState<RowData|null>(null);
+ const [draft,setDraft]=useState<RowData>({});
+ const [notice,setNotice]=useState('');
+ const [newSettingKey,setNewSettingKey]=useState('');
+ const [newSettingValue,setNewSettingValue]=useState('{}');
+ const [newNotice,setNewNotice]=useState({title:'',body:'',level:'info'});
+ const adminName=profile?.full_name||user?.email?.split('@')[0]||'Administrator';
+ const load=useCallback(async()=>{
+  if(!user)return; setLoading(true);setError('');
+  try{
+   const table=(supabase as any).from;
+   const [p,i,r,s,c,v,l,n,st]=await Promise.all([
+    table('profiles').select('id,full_name,email,role,created_at').order('created_at',{ascending:false}).limit(150),
+    table('inquiries').select('*').order('created_at',{ascending:false}).limit(100),
+    table('reviews').select('*').order('created_at',{ascending:false}).limit(100),
+    table('support').select('*').order('created_at',{ascending:false}).limit(100),
+    table('cms_content').select('*').order('updated_at',{ascending:false}).limit(200),
+    table('website_visits').select('*').order('visited_at',{ascending:false}).limit(500),
+    table('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100),
+    table('admin_notifications').select('*').order('created_at',{ascending:false}).limit(50),
+    table('site_settings').select('*').order('key')
+   ]);
+   const failures=[p,i,r,s,c,v,l,n,st].filter(x=>x.error);
+   if(failures.length) setError('Some modules could not load. Check the admin RLS policies and table permissions in Supabase.');
+   setMembers(p.data||[]);setVisits(v.data||[]);setLogs(l.data||[]);setNotifications(n.data||[]);setSettings(st.data||[]);
+   setCounts({members:p.count??(p.data||[]).length,inquiries:(i.data||[]).length,reviews:(r.data||[]).length,support:(s.data||[]).length,content:(c.data||[]).length,visits:(v.data||[]).length});
+   const contentRows=c.data||[];
+   setRows(section==='content'?contentRows.filter((x:any)=>x.section!=='projects'):section==='projects'?contentRows.filter((x:any)=>x.section==='projects'):section==='inquiries'?(i.data||[]):section==='reviews'?(r.data||[]):section==='support'?(s.data||[]):[]);
+  }catch(e:any){setError(e?.message||'Unable to load admin data.')}finally{setLoading(false)}
+ },[user,section]);
+ useEffect(()=>{if(!authLoading&&user&&profile?.role==='admin')void load()},[authLoading,user,profile?.role,load]);
+ const audit=async(action:string,entity:string,id?:string,details:RowData={})=>{
+  if(!user)return;
+  await (supabase as any).from('admin_audit_logs').insert({actor_id:user.id,action,entity,entity_id:id||null,details});
+ };
+ const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return !q?rows:rows.filter(row=>Object.values(row).some(v=>String(v??'').toLowerCase().includes(q)))},[rows,query]);
+ const openEdit=(row:RowData|null)=>{setEditing(row);setDraft(row?{...row}:{section:section==='projects'?'projects':'pages',title:'',slug:'',content:'',published:false,metadata:{}})};
+ const saveContent=async()=>{
+  const isExisting=Boolean(draft.id);const payload={...draft,updated_at:new Date().toISOString()};delete payload.id;delete payload.created_at;
+  const q=isExisting?(supabase as any).from('cms_content').update(payload).eq('id',draft.id):(supabase as any).from('cms_content').insert(payload);
+  const {error:e}=await q;if(e){setError(e.message);return}await audit(isExisting?'update':'create','cms_content',draft.id,{title:draft.title});setEditing(null);setNotice('Content saved successfully.');await load();
+ };
+ const updateField=async(tableName:string,row:RowData,field:string,value:any)=>{
+  const {error:e}=await (supabase as any).from(tableName).update({[field]:value}).eq('id',row.id);
+  if(e){setError(e.message);return}await audit('update',tableName,row.id,{[field]:value});setNotice('Record updated.');await load();
+ };
+ const removeContent=async(row:RowData)=>{
+  if(!window.confirm('Delete this content record permanently?'))return;
+  const {error:e}=await (supabase as any).from('cms_content').delete().eq('id',row.id);if(e){setError(e.message);return}
+  await audit('delete','cms_content',row.id,{title:row.title});setNotice('Content deleted.');await load();
+ };
+ const saveSetting=async()=>{
+  let value:any;try{value=JSON.parse(newSettingValue)}catch{setError('Setting value must be valid JSON.');return}
+  if(!newSettingKey.trim())return;
+  const {error:e}=await (supabase as any).from('site_settings').upsert({key:newSettingKey.trim(),value,updated_by:user?.id,updated_at:new Date().toISOString()});
+  if(e){setError(e.message);return}await audit('upsert','site_settings',newSettingKey);setNewSettingKey('');setNewSettingValue('{}');setNotice('Setting saved.');await load();
+ };
+ const createNotification=async()=>{
+  const {error:e}=await (supabase as any).from('admin_notifications').insert(newNotice);
+  if(e){setError(e.message);return}await audit('create','admin_notifications',undefined,{title:newNotice.title});setNewNotice({title:'',body:'',level:'info'});setNotice('Notification created.');await load();
+ };
+ if(authLoading)return <div className="min-h-[70vh] grid place-items-center"><div className={panel+' p-8'}>Loading secure admin workspace…</div></div>;
+ if(!user)return <Navigate to="/login" state={{from:'/admin'}} replace/>;
+ if(profile?.role!=='admin')return <Navigate to="/dashboard" replace/>;
+ const current=nav.find(n=>n.id===section)!;
+ const grouped=['Workspace','Content','Business','People','System'];
+ const dayVisits=visits.filter(v=>Date.now()-new Date(v.visited_at).getTime()<86400000).length;
+ const uniqueVisitors=new Set(visits.map(v=>v.visitor_id)).size;
+ const renderRows=(kind:'content'|'projects'|'inquiries'|'reviews'|'support')=>{
+  const config=modules[kind];const list=kind==='content'||kind==='projects'?rows:rows;
+  return <div className={panel+' overflow-hidden'}>
+   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5 dark:border-white/10"><div><h2 className="font-bold">{config.title}</h2><p className="mt-1 text-xs text-slate-500">Live records from your Supabase database.</p></div>{(kind==='content'||kind==='projects')&&<button onClick={()=>openEdit(null)} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"><Plus size={16}/> Add {kind==='projects'?'project':'content'}</button>}</div>
+   <div className="border-b border-slate-100 p-4 dark:border-white/10"><div className="relative max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 text-slate-400"/><input className={input+' pl-10'} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search records…"/></div></div>
+   <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400 dark:bg-white/5"><tr>{config.columns.map(col=><th key={col} className="px-4 py-3 font-semibold">{col.replace('_',' ')}</th>)}<th className="px-4 py-3">Actions</th></tr></thead><tbody>{filtered.map(row=><tr key={row.id} className="border-t border-slate-100 dark:border-white/5">{config.columns.map(col=><td key={col} className="max-w-64 px-4 py-3">{col==='created_at'||col==='updated_at'?<span className="text-xs text-slate-500">{date(row[col])}</span>:typeof row[col]==='boolean'?<span className={row[col]?'text-emerald-600':'text-amber-600'}>{pretty(row[col])}</span>:<span className="line-clamp-2">{pretty(row[col])}</span>}</td>)}<td className="px-4 py-3"><div className="flex items-center gap-2">{kind==='content'||kind==='projects'?<><button onClick={()=>openEdit(row)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold dark:border-white/10">Edit</button><button onClick={()=>void removeContent(row)} className="rounded-lg border border-red-200 px-2 py-1.5 text-red-600"><Trash2 size={14}/></button></>:config.status&&<select className={input+' min-w-28 py-1.5'} value={String(row[config.status]??'')} onChange={e=>void updateField(config.table,row,config.status!,config.status==='approved'||config.status==='published'?e.target.value==='true':e.target.value)}>{(config.status==='approved'||config.status==='published'?[['true','Approved / Published'],['false','Pending / Draft']]:[['new','New'],['pending','Pending'],['in_progress','In progress'],['resolved','Resolved'],['closed','Closed']]).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>}</div></td></tr>)}</tbody></table></div>
+   {!filtered.length&&<div className="p-12 text-center text-sm text-slate-500">{loading?'Loading records…':'No records found.'}</div>}
+  </div>
+ };
+ return <><Seo title="Admin Control Center" description="Rogers Tech Hub administration workspace." path="/admin"/>
+ <div className="min-h-[calc(100vh-4rem)] bg-[#f4f7fc] text-slate-900 dark:bg-[#080f20] dark:text-slate-100"><div className="mx-auto flex max-w-[1700px]">
+ {mobileNav&&<button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={()=>setMobileNav(false)}/>}
+ <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white px-4 py-5 transition-transform dark:border-white/10 dark:bg-[#0d172b] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${mobileNav?'translate-x-0':'-translate-x-full'}`}>
+  <div className="flex items-center justify-between px-2"><Link to="/" className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white"><Command size={19}/></span><span><b className="block text-sm">Rogers Tech Hub</b><small className="text-[10px] font-bold uppercase tracking-widest text-blue-600">Admin Control Center</small></span></Link><button className="lg:hidden" onClick={()=>setMobileNav(false)}><X/></button></div>
+  <nav className="mt-8 flex-1 space-y-5 overflow-y-auto">{grouped.map(group=><div key={group}><p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">{group}</p><div className="space-y-1">{nav.filter(n=>n.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>{setSection(item.id);setQuery('');setMobileNav(false)}} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold ${section===item.id?'bg-blue-600 text-white':'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5'}`}><Icon size={17}/>{item.label}{section===item.id&&<ChevronRight className="ml-auto" size={15}/>}</button>})}</div></div>)}</nav>
+  <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-400/15 dark:bg-blue-400/5"><div className="flex items-center gap-2 text-xs font-bold text-blue-700 dark:text-blue-300"><ShieldCheck size={15}/> Protected workspace</div><p className="mt-1 text-[11px] leading-4 text-slate-500">Database access is controlled by Supabase administrator policies.</p></div>
+ </aside>
+ <main className="min-w-0 flex-1 p-4 sm:p-7 lg:p-9">
+  <header className="mb-7 flex flex-wrap items-center justify-between gap-4"><div className="flex items-center gap-3"><button onClick={()=>setMobileNav(true)} className="rounded-xl border bg-white p-2.5 dark:border-white/10 dark:bg-white/5 lg:hidden"><Menu/></button><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-600">Administration / {current.group}</p><h1 className="mt-1 text-2xl font-bold sm:text-3xl">{current.label}</h1><p className="mt-1 text-sm text-slate-500">Welcome back, {adminName}.</p></div></div><div className="flex items-center gap-2"><button onClick={()=>void load()} disabled={loading} className="rounded-xl border border-slate-200 bg-white p-2.5 dark:border-white/10 dark:bg-white/5"><RefreshCw size={17} className={loading?'animate-spin':''}/></button><span className="hidden rounded-xl border bg-white px-3 py-2 text-xs font-semibold dark:border-white/10 dark:bg-white/5 sm:block">{user.email}</span><button onClick={()=>void signOut()} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 dark:border-white/10 dark:bg-white/5"><LogOut size={17}/></button></div></header>
+  {error&&<div role="alert" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}{notice&&<div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}<button className="ml-3 font-bold" onClick={()=>setNotice('')}>Dismiss</button></div>}
+  {section==='overview'&&<><div className="mb-6 rounded-3xl bg-gradient-to-br from-[#10295b] via-[#174a9d] to-[#176fe5] p-6 text-white shadow-xl sm:p-8"><div className="flex flex-wrap items-end justify-between gap-4"><div><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">Administrator session</span><h2 className="mt-4 text-2xl font-bold sm:text-3xl">Your platform command center.</h2><p className="mt-2 max-w-xl text-sm text-blue-100">Manage content, customers, members and operations from one secure workspace.</p></div><div className="rounded-xl border border-white/20 bg-white/10 p-3 text-sm"><ShieldCheck className="mb-2" size={22}/>Access protected by Supabase RLS</div></div></div>
+   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{label:'Members',value:counts.members,icon:Users},{label:'Inquiries',value:counts.inquiries,icon:Mail},{label:'Reviews',value:counts.reviews,icon:Star},{label:'Website visits',value:counts.visits,icon:Activity},{label:'CMS records',value:counts.content,icon:FileText},{label:'Support tickets',value:counts.support,icon:MessageSquare},{label:'Visits today',value:dayVisits,icon:Clock3},{label:'Unique visitors sampled',value:uniqueVisitors,icon:UserRound}].map(s=>{const Icon=s.icon;return <div key={s.label} className={panel+' p-5'}><div className="flex items-center justify-between"><p className="text-sm text-slate-500">{s.label}</p><Icon className="text-blue-600" size={19}/></div><p className="mt-3 text-3xl font-bold">{s.value??'—'}</p></div>})}</div>
+   <div className="mt-6 grid gap-5 xl:grid-cols-2"><div className={panel+' p-5'}><h2 className="font-bold">Quick access</h2><div className="mt-4 grid gap-2 sm:grid-cols-2">{nav.filter(x=>x.id!=='overview').map(x=>{const Icon=x.icon;return <button key={x.id} onClick={()=>setSection(x.id)} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-left text-sm font-semibold hover:border-blue-200 hover:bg-blue-50/50 dark:border-white/5 dark:hover:bg-blue-400/5"><Icon className="text-blue-600" size={17}/>{x.label}<ChevronRight className="ml-auto text-slate-400" size={15}/></button>})}</div></div><div className={panel+' p-5'}><h2 className="font-bold">Recently registered members</h2>{members.slice(0,6).map(m=><div key={m.id} className="flex items-center gap-3 border-t py-3 first:border-0 dark:border-white/5"><span className="grid h-9 w-9 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{(m.full_name||m.email||'M')[0].toUpperCase()}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{m.full_name||'Unnamed member'}</p><p className="truncate text-xs text-slate-500">{m.email}</p></div><span className="text-xs text-slate-400">{date(m.created_at).split(',')[0]}</span></div>)}{!members.length&&<p className="py-8 text-sm text-slate-500">No member records returned.</p>}</div></div>
+  </>}
+  {(section==='content'||section==='projects'||section==='inquiries'||section==='reviews'||section==='support')&&renderRows(section)}
+  {section==='members'&&<div className={panel+' overflow-hidden'}><div className="border-b p-5 dark:border-white/10"><h2 className="font-bold">Member directory</h2><p className="mt-1 text-xs text-slate-500">Review registered accounts and roles. Role changes are intentionally not exposed in this basic dashboard.</p><input className={input+' mt-4 max-w-md'} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search members…"/></div><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-400 dark:bg-white/5"><tr>{['Name','Email','Role','Joined','User ID'].map(x=><th className="px-4 py-3" key={x}>{x}</th>)}</tr></thead><tbody>{members.filter(m=>[m.full_name,m.email,m.role].join(' ').toLowerCase().includes(query.toLowerCase())).map(m=><tr key={m.id} className="border-t dark:border-white/5"><td className="px-4 py-3 font-semibold">{m.full_name||'Unnamed'}</td><td className="px-4 py-3">{m.email}</td><td className="px-4 py-3">{m.role||'member'}</td><td className="px-4 py-3 text-xs text-slate-500">{date(m.created_at)}</td><td className="px-4 py-3 font-mono text-xs">{m.id.slice(0,8)}…</td></tr>)}</tbody></table></div></div>}
+  {section==='analytics'&&<div className="grid gap-5 xl:grid-cols-2"><div className={panel+' p-5'}><h2 className="font-bold">Traffic summary</h2><p className="mt-1 text-xs text-slate-500">Latest 500 tracked page visits.</p><div className="mt-6 space-y-4">{Object.entries(visits.reduce((a:any,v:any)=>{a[v.path]=(a[v.path]||0)+1;return a},{})).sort((a:any,b:any)=>b[1]-a[1]).slice(0,10).map(([path,count]:any)=>{const max=Math.max(...Object.values(visits.reduce((a:any,v:any)=>{a[v.path]=(a[v.path]||0)+1;return a},{})) as number[],1);return <div key={path}><div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate">{path}</span><b>{count}</b></div><div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div className="h-full rounded-full bg-blue-600" style={{width:(count/max*100)+'%'}}/></div></div>})}</div></div><div className={panel+' p-5'}><h2 className="font-bold">Recent page visits</h2>{visits.slice(0,12).map(v=><div key={v.id} className="flex justify-between gap-3 border-t py-3 text-xs dark:border-white/5"><span className="truncate font-semibold">{v.path}</span><span className="shrink-0 text-slate-500">{date(v.visited_at)}</span></div>)}</div></div>}
+  {section==='notifications'&&<div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]"><div className={panel+' p-5'}><h2 className="font-bold">Create admin notification</h2><div className="mt-4 space-y-3"><input className={input} placeholder="Notification title" value={newNotice.title} onChange={e=>setNewNotice({...newNotice,title:e.target.value})}/><textarea className={input+' min-h-28'} placeholder="Message" value={newNotice.body} onChange={e=>setNewNotice({...newNotice,body:e.target.value})}/><select className={input} value={newNotice.level} onChange={e=>setNewNotice({...newNotice,level:e.target.value})}><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="critical">Critical</option></select><button onClick={()=>void createNotification()} disabled={!newNotice.title.trim()} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Publish notification</button></div></div><div className={panel+' p-5'}><h2 className="font-bold">Notification history</h2>{notifications.map(n=><div key={n.id} className="border-t py-3 dark:border-white/5"><div className="flex justify-between gap-3"><b className="text-sm">{n.title}</b><span className="text-xs text-slate-400">{n.level}</span></div><p className="mt-1 text-xs text-slate-500">{n.body}</p><p className="mt-1 text-[10px] text-slate-400">{date(n.created_at)}</p></div>)}</div></div>}
+  {section==='settings'&&<div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]"><div className={panel+' p-5'}><h2 className="font-bold">Site configuration store</h2><p className="mt-1 text-xs text-slate-500">Save structured settings as JSON. These are stored securely and do not automatically change frontend content until connected to a page.</p><div className="mt-4 space-y-3"><input className={input} placeholder="Setting key (e.g. announcement)" value={newSettingKey} onChange={e=>setNewSettingKey(e.target.value)}/><textarea className={input+' min-h-32 font-mono text-xs'} value={newSettingValue} onChange={e=>setNewSettingValue(e.target.value)}/><button onClick={()=>void saveSetting()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"><Save size={15}/> Save setting</button></div></div><div className={panel+' p-5'}><h2 className="font-bold">Saved settings</h2>{settings.map(s=><div key={s.key} className="border-t py-3 dark:border-white/5"><b className="text-sm">{s.key}</b><pre className="mt-1 overflow-x-auto whitespace-pre-wrap text-xs text-slate-500">{JSON.stringify(s.value,null,2)}</pre></div>)}</div></div>}
+  {section==='audit'&&<div className={panel+' overflow-hidden'}><div className="border-b p-5 dark:border-white/10"><h2 className="font-bold">Administrator activity log</h2><p className="mt-1 text-xs text-slate-500">Records actions performed by this control center.</p></div>{logs.map(log=><div key={log.id} className="flex flex-wrap items-start justify-between gap-3 border-b p-4 text-sm dark:border-white/5"><div><b>{log.action} · {log.entity}</b><p className="mt-1 text-xs text-slate-500">{JSON.stringify(log.details||{})}</p></div><span className="text-xs text-slate-400">{date(log.created_at)}</span></div>)}{!logs.length&&<p className="p-8 text-sm text-slate-500">No audit events recorded yet.</p>}</div>}
+  <footer className="mt-8 flex flex-wrap justify-between gap-3 border-t pt-5 text-xs text-slate-400 dark:border-white/10"><span>© {new Date().getFullYear()} Rogers Tech Hub · Secure admin workspace</span><div className="flex gap-4"><a href="https://app.brevo.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Brevo <ExternalLink size={12}/></a><a href="https://supabase.com/dashboard/project/kmdshraspqvmuqgmzigw" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Supabase <ExternalLink size={12}/></a><a href="https://vercel.com/dashboard" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Vercel <ExternalLink size={12}/></a></div></footer>
+ </main></div></div>
+ {editing&&<div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/60 p-4"><div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-[#101d33]"><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">{draft.id?'Edit':'Create'} {section==='projects'?'project':'CMS content'}</h2><button onClick={()=>setEditing(null)}><X/></button></div><div className="space-y-3"><label className="block text-xs font-semibold">Title<input className={input+' mt-1'} value={draft.title||''} onChange={e=>setDraft({...draft,title:e.target.value})}/></label><label className="block text-xs font-semibold">Section<input className={input+' mt-1'} value={draft.section||''} onChange={e=>setDraft({...draft,section:e.target.value})}/></label><label className="block text-xs font-semibold">Slug<input className={input+' mt-1'} value={draft.slug||''} onChange={e=>setDraft({...draft,slug:e.target.value})}/></label><label className="block text-xs font-semibold">Content<textarea className={input+' mt-1 min-h-48'} value={draft.content||''} onChange={e=>setDraft({...draft,content:e.target.value})}/></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(draft.published)} onChange={e=>setDraft({...draft,published:e.target.checked})}/> Published / visible</label></div><div className="mt-5 flex justify-end gap-2"><button onClick={()=>setEditing(null)} className="rounded-xl border px-4 py-2 text-sm">Cancel</button><button onClick={()=>void saveContent()} disabled={!draft.title?.trim()} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Save content</button></div></div></div>}
+ </>;
 }
