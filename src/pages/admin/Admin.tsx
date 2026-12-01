@@ -86,13 +86,18 @@ function StatCard({ label, value, icon: Icon }: { label: string; value: number |
 }
 
 function useCount(table: string, filter?: string) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
+    let cancelled = false;
     let q = supabase.from(table).select('*', { count: 'exact', head: true });
     if (filter) q = (q as any).eq('approved', false);
-    q.then(({ count }) => setN(count || 0));
+    q.then(({ count, error }) => {
+      if (!cancelled) { setFailed(!!error); setN(error ? null : (count ?? 0)); }
+    });
+    return () => { cancelled = true; };
   }, [table, filter]);
-  return n;
+  return failed ? 'Unavailable' : n === null ? '—' : n;
 }
 
 function Overview() {
