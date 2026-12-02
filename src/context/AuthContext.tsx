@@ -32,7 +32,7 @@ export function AuthProvider({children}:{children:ReactNode}) {
   },[]);
   const value:Ctx={session,user:session?.user??null,profile,loading,
     async signIn(email,password){const {error}=await supabase.auth.signInWithPassword({email,password});return{error:error?.message??null}},
-    async signUp(email,password,fullName){const referralCode=new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();const metadata={full_name:fullName,...(referralCode?{referral_code:referralCode}:{})};const {data,error}=await supabase.auth.signUp({email,password,options:{data:metadata}});if(error)return{error:error.message};if(data.user)await supabase.from('profiles').upsert({id:data.user.id,email,full_name:fullName});return{error:null}},
+    async signUp(email,password,fullName){const referralCode=new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();const metadata={full_name:fullName,...(referralCode?{referral_code:referralCode}:{})};const {data,error}=await supabase.auth.signUp({email,password,options:{data:metadata}});if(error)return{error:error.message};// Database auth triggers create the member profile securely; no client-side role/profile upsert is needed.return{error:null}},
     async signOut(){await supabase.auth.signOut();setProfile(null)},
     async refreshProfile(){if(session?.user){setLoading(true);const{data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();setProfile(!error&&data?(data as Profile):null);setLoading(false)}}};
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
