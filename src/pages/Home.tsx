@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Star, Sparkles, Check, Users, Clock, Code2, Globe, Shield, Zap, Layers, Smartphone, TrendingUp } from 'lucide-react';
+import { ArrowRight, Star, Sparkles, Check, Users, Clock, Code2, Globe, Shield, Zap, Layers, Smartphone, TrendingUp, Lightbulb, BookOpen, Trophy } from 'lucide-react';
 import Seo from '@/components/Seo';
 import ServiceCard from '@/components/ServiceCard';
 import Newsletter from '@/components/Newsletter';
@@ -89,6 +89,16 @@ export default function Home() {
             <p className="text-xs text-fg-soft">{c.label}</p>
           </div>
         ))}
+      </section>
+
+      {/* Growth Lab */}
+      <section className="section bg-bg-soft">
+        <div className="container-content">
+          <div className="grid lg:grid-cols-[1fr_1fr] gap-8 items-center">
+            <div><span className="eyebrow">Explore · Learn · Build</span><h2 className="h2 mt-2">Your next big idea starts here.</h2><p className="text-fg-soft mt-3 max-w-xl">Try practical website launch checks, find a project starting point, explore developer learning paths and join our weekly builder challenge.</p><Link to="/growth-lab" className="btn-primary mt-6">Explore the Growth Lab <ArrowRight className="h-4 w-4" /></Link></div>
+            <div className="grid sm:grid-cols-3 gap-4">{[{icon:Lightbulb,title:'Idea starter',desc:'Shape your next project'},{icon:BookOpen,title:'Tech Academy',desc:'Learn with trusted guides'},{icon:Trophy,title:'Builder challenge',desc:'Create and share your work'}].map(({icon:Icon,title,desc})=><div className="card p-5" key={title}><Icon className="h-6 w-6 text-accent-600 mb-3"/><h3 className="font-semibold">{title}</h3><p className="text-sm text-fg-soft mt-1">{desc}</p></div>)}</div>
+          </div>
+        </div>
       </section>
 
       {/* Services */}
