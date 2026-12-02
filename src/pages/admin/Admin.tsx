@@ -16,7 +16,7 @@ type Member = { id:string; full_name:string|null; email:string|null; role:string
 const nav: {id:Section;label:string;icon:any;group:string}[] = [
  {id:'overview',label:'Overview',icon:LayoutDashboard,group:'Workspace'},
  {id:'content',label:'Website CMS',icon:FileText,group:'Content'},
- {id:'projects',label:'Projects & portfolio',icon:FolderKanban,group:'Content'},\n {id:'ecosystem',label:'Platform management',icon:Package,group:'Content'},
+ {id:'projects',label:'Projects & portfolio',icon:FolderKanban,group:'Content'},\n {id:'ecosystem',label:'Platform management',icon:FolderKanban,group:'Content'},
  {id:'inquiries',label:'Customer inquiries',icon:Mail,group:'Business'},
  {id:'reviews',label:'Reviews & ratings',icon:Star,group:'Business'},
  {id:'support',label:'Support tickets',icon:MessageSquare,group:'Business'},
