@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site';
 
 const cols = [
   { title: 'Company', links: [['About','/about'],['Services','/services'],['Pricing','/pricing'],['Portfolio','/portfolio'],['Partners','/partners'],['Testimonials','/testimonials']] },
-  { title: 'Resources', links: [['Blog','/blog'],['Growth Lab','/growth-lab'],['Community','/community'],['News','/news'],['Gallery','/gallery'],['Projects','/projects'],['FAQ','/faq']] },
+  { title: 'Resources', links: [['Blog','/blog'],['Growth Lab','/growth-lab'],['Community','/community'],['Platform','/platform'],['News','/news'],['Gallery','/gallery'],['Projects','/projects'],['FAQ','/faq']] },
   { title: 'Engage', links: [['Project Planner','/project-planner'],['Contact','/contact'],['Reviews','/reviews'],['Help & Support','/help'],['Login','/login'],['Register','/register']] },
   { title: 'Legal', links: [['Privacy Policy','/privacy'],['Terms of Service','/terms'],['Cookie Policy','/cookies']] },
 ];
