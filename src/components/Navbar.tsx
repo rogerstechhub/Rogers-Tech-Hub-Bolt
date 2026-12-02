@@ -18,6 +18,7 @@ const NAV = [
   { label: 'Growth Lab', to: '/growth-lab' },
   { label: 'Blog', to: '/blog' },
   { label: 'Community', to: '/community' },
+  { label: 'Platform', to: '/platform' },
   { label: 'Partners', to: '/partners' },
   { label: 'Reviews', to: '/reviews' },
   { label: 'News', to: '/news' },
