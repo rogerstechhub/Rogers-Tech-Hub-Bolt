@@ -9,6 +9,7 @@ import WhatsAppButton from '@/components/WhatsAppButton';
 import ScrollTopButton from '@/components/ScrollTopButton';
 import AIAssistant from '@/components/AIAssistant';
 import VisitorTracker from '@/components/VisitorTracker';
+import SiteShareButton from '@/components/SiteShareButton';
 
 // Load page modules only when their routes are visited to keep the initial bundle small.
 const Home = lazy(() => import('@/pages/Home'));
@@ -53,8 +54,9 @@ export default function App() {
         <ScrollToTop />
         <VisitorTracker />
         <div className="min-h-screen flex flex-col">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-bg focus:px-4 focus:py-3 focus:text-fg focus:shadow-card">Skip to main content</a>
           <Navbar />
-          <main className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1">
             <Suspense fallback={<div className="min-h-[50vh] grid place-items-center px-4 text-sm text-slate-500" role="status" aria-live="polite">Loading page…</div>}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -99,6 +101,7 @@ export default function App() {
         </div>
         <WhatsAppButton />
         <ScrollTopButton />
+        <SiteShareButton />
         <AIAssistant />
       </AuthProvider>
     </ThemeProvider>
