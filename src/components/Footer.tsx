@@ -39,6 +39,9 @@ export default function Footer() {
               </a>
             ))}
           </nav>
+          <a href="https://whatsapp.com/channel/0029VbDrQge5K3zTpuNxju08" target="_blank" rel="noopener noreferrer" aria-label="Join the Rogers Tech Hub WhatsApp Channel" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <MessageCircle className="h-5 w-5" aria-hidden="true" /> Join our WhatsApp Channel
+          </a>
           <p className="mt-2 text-xs text-fg-soft">Follow Rogers Tech Hub on social media.</p>
         </div>
         {cols.map(col => (
