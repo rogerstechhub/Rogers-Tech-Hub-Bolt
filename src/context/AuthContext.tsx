@@ -32,7 +32,7 @@ export function AuthProvider({children}:{children:ReactNode}) {
   },[]);
   const value:Ctx={session,user:session?.user??null,profile,loading,
     async signIn(email,password){const {error}=await supabase.auth.signInWithPassword({email,password});return{error:error?.message??null}},
-    async signUp(email,password,fullName){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});if(error)return{error:error.message};if(data.user)await supabase.from('profiles').upsert({id:data.user.id,email,full_name:fullName,role:'member'});return{error:null}},
+    async signUp(email,password,fullName){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});if(error)return{error:error.message};if(data.user)await supabase.from('profiles').upsert({id:data.user.id,email,full_name:fullName});return{error:null}},
     async signOut(){await supabase.auth.signOut();setProfile(null)},
     async refreshProfile(){if(session?.user){setLoading(true);const{data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();setProfile(!error&&data?(data as Profile):null);setLoading(false)}}};
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
