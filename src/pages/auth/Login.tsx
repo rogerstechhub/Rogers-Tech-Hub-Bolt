@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, LogIn, ShieldCheck } from 'lucide-react';
 import Seo from '@/components/Seo';
@@ -17,6 +17,13 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(0);
+
+  useEffect(() => {
+    if (resendCountdown <= 0) return;
+    const timer = window.setTimeout(() => setResendCountdown(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCountdown]);
 
   async function submitPassword(e: FormEvent) {
     e.preventDefault();
@@ -40,8 +47,10 @@ export default function Login() {
         setLoading(false);
         return;
       }
+      setCode('');
       setStage('code');
-      setNotice('A 6-digit sign-in code has been requested for your account. Check your inbox and spam folder before continuing.');
+      setResendCountdown(60);
+      setNotice('A 6-digit sign-in code has been requested. Use the newest email only; requesting another code invalidates the previous one.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start sign in.');
     }
@@ -56,7 +65,8 @@ export default function Login() {
         email: email.trim().toLowerCase(), token: code.trim(), type: 'email'
       });
       if (verifyError || !data.user) {
-        setError('Verification failed: ' + (verifyError?.message || 'The code was not accepted. Check it and try again.'));
+        const message = verifyError?.message || 'The code was not accepted. Check it and try again.';
+        setError(/expired|invalid/i.test(message) ? 'This code is no longer valid. Use the newest verification email. If you requested another code, older codes will not work.' : 'Verification failed: ' + message);
         setLoading(false);
         return;
       }
@@ -84,7 +94,7 @@ export default function Login() {
       email: email.trim().toLowerCase(), options: { shouldCreateUser: false }
     });
     if (error) setError('Could not resend code: ' + error.message);
-    else setNotice('A new verification code has been requested.');
+    else { setCode(''); setResendCountdown(60); setNotice('A new code was requested. Only this newest code will work; previous codes are invalidated.'); }
     setLoading(false);
   }
 
@@ -110,8 +120,8 @@ export default function Login() {
                 <p className="text-sm text-fg-soft">We requested a 6-digit verification code for <strong>{email}</strong>. {isAdminLogin ? 'This code is required before administrator access is granted.' : 'Enter it below to finish signing in.'}</p>
                 <div><label className="label" htmlFor="l-code">Email verification code</label><input id="l-code" className="input text-center tracking-[0.35em] text-lg" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} pattern="[0-9]{6}" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" /></div>
                 <button className="btn-primary w-full" disabled={loading}>{loading ? 'Verifying…' : (isAdminLogin ? 'Verify and open admin dashboard' : 'Verify and sign in')}</button>
-                <button type="button" className="btn-outline w-full" disabled={loading} onClick={resendCode}>Resend verification code</button>
-                <button type="button" className="text-sm underline" disabled={loading} onClick={() => { setStage('password'); setCode(''); setError(null); setNotice(''); }}>Back to password</button>
+                <button type="button" className="btn-outline w-full" disabled={loading || resendCountdown > 0} onClick={resendCode}>{resendCountdown > 0 ? `Resend code in ${resendCountdown}s` : 'Resend verification code'}</button>
+                <button type="button" className="text-sm underline" disabled={loading} onClick={() => { setStage('password'); setCode(''); setResendCountdown(0); setError(null); setNotice(''); }}>Back to password</button>
               </form>
             )}
             {error && <p role="alert" className="text-sm text-error-600 mt-4">{error}</p>}
