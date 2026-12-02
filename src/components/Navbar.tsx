@@ -15,6 +15,7 @@ const NAV = [
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Projects', to: '/projects' },
+  { label: 'Growth Lab', to: '/growth-lab' },
   { label: 'Blog', to: '/blog' },
   { label: 'Community', to: '/community' },
   { label: 'Partners', to: '/partners' },
