@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, MessageCircle, MapPin, Github } from 'lucide-react';
+import { Mail, MessageCircle, MapPin, Github, Youtube, Music2 } from 'lucide-react';
 import Logo from './Logo';
 import { SITE } from '@/lib/site';
 
@@ -11,6 +11,13 @@ const cols = [
 ];
 
 export default function Footer() {
+  const socials = [
+    { label: 'YouTube', href: SITE.social.youtube, Icon: Youtube },
+    { label: 'TikTok', href: SITE.social.tiktok, Icon: Music2 },
+    { label: 'GitHub', href: SITE.social.github, Icon: Github },
+    { label: 'WhatsApp', href: SITE.whatsappLink, Icon: MessageCircle },
+  ].filter(item => item.href);
+
   return (
     <footer className="border-t border-border bg-bg-soft mt-12">
       <div className="container-content py-12 grid gap-10 lg:grid-cols-5">
@@ -23,8 +30,16 @@ export default function Footer() {
             <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 hover:text-fg"><Mail className="h-4 w-4" /> {SITE.email}</a>
             <a href={SITE.whatsappLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-fg"><MessageCircle className="h-4 w-4" /> {SITE.whatsapp}</a>
             <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> {SITE.location}</span>
-            <a href={SITE.social.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-fg"><Github className="h-4 w-4" /> GitHub</a>
           </div>
+          <nav aria-label="Social media links" className="mt-6 flex flex-wrap items-center gap-3">
+            {socials.map(({ label, href, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Rogers Tech Hub on ${label}`} title={label}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg text-fg-soft transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
+          <p className="mt-2 text-xs text-fg-soft">Follow Rogers Tech Hub on social media.</p>
         </div>
         {cols.map(col => (
           <div key={col.title}>
