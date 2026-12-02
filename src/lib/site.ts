@@ -9,9 +9,8 @@ export const SITE = {
   developer: 'Rogers',
   social: {
     github: 'https://github.com/rogerstechhub/Rogers-Tech-Hub-Bolt',
-    twitter: '',
-    linkedin: '',
-    youtube: '',
+    tiktok: 'https://www.tiktok.com/@rogers.tech.hub',
+    youtube: 'https://www.youtube.com/@RogersTechHub',
   },
 };
 
