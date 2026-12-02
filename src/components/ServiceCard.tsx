@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { LucideIcon } from 'lucide-react';
-import * as Icons from 'lucide-react';
+import { SERVICE_ICONS } from '@/lib/service-icons';
 import { Service } from '@/data/services';
 import { formatMoney } from '@/lib/utils';
 
 export default function ServiceCard({ service, currency = 'USD' }: { service: Service; currency?: 'USD' | 'UGX' }) {
-  const Icon = (Icons as unknown as Record<string, LucideIcon>)[service.icon] || Icons.Code2;
+  const Icon = SERVICE_ICONS[service.icon] || SERVICE_ICONS.Code2;
   return (
     <Link to={`/services/${service.slug}`} className="card card-hover p-6 group">
       <div className="h-12 w-12 rounded-xl bg-accent-600/10 text-accent-600 grid place-items-center mb-4 group-hover:scale-105 transition">
