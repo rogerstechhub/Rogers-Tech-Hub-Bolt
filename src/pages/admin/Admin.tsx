@@ -63,17 +63,16 @@ export default function Admin(){
  const load=useCallback(async()=>{
   if(!user)return; setLoading(true);setError('');
   try{
-   const table=(supabase as any).from;
    const [p,i,r,s,c,v,l,n,st]=await Promise.all([
-    table('profiles').select('id,full_name,email,role,created_at').order('created_at',{ascending:false}).limit(150),
-    table('inquiries').select('*').order('created_at',{ascending:false}).limit(100),
-    table('reviews').select('*').order('created_at',{ascending:false}).limit(100),
-    table('support').select('*').order('created_at',{ascending:false}).limit(100),
-    table('cms_content').select('*').order('updated_at',{ascending:false}).limit(200),
-    table('website_visits').select('*').order('visited_at',{ascending:false}).limit(500),
-    table('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100),
-    table('admin_notifications').select('*').order('created_at',{ascending:false}).limit(50),
-    table('site_settings').select('*').order('key')
+    (supabase as any).from('profiles').select('id,full_name,email,role,created_at').order('created_at',{ascending:false}).limit(150),
+    (supabase as any).from('inquiries').select('*').order('created_at',{ascending:false}).limit(100),
+    (supabase as any).from('reviews').select('*').order('created_at',{ascending:false}).limit(100),
+    (supabase as any).from('support').select('*').order('created_at',{ascending:false}).limit(100),
+    (supabase as any).from('cms_content').select('*').order('updated_at',{ascending:false}).limit(200),
+    (supabase as any).from('website_visits').select('*').order('visited_at',{ascending:false}).limit(500),
+    (supabase as any).from('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100),
+    (supabase as any).from('admin_notifications').select('*').order('created_at',{ascending:false}).limit(50),
+    (supabase as any).from('site_settings').select('*').order('key')
    ]);
    const failures=[p,i,r,s,c,v,l,n,st].filter(x=>x.error);
    if(failures.length) setError('Some modules could not load. Check the admin RLS policies and table permissions in Supabase.');
