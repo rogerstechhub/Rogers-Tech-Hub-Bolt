@@ -14,6 +14,7 @@ import SiteShareButton from '@/components/SiteShareButton';
 // Load page modules only when their routes are visited to keep the initial bundle small.
 const Home = lazy(() => import('@/pages/Home'));
 const GrowthLab = lazy(() => import('@/pages/GrowthLab'));
+const PlatformHub = lazy(() => import('@/pages/PlatformHub'));
 const About = lazy(() => import('@/pages/About'));
 const Services = lazy(() => import('@/pages/Services'));
 const ServiceDetail = lazy(() => import('@/pages/ServiceDetail'));
@@ -71,7 +72,8 @@ export default function App() {
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<PostDetail />} />
-                <Route path="/community" element={<Community />} />
+                <Route path="/community" element={<PlatformHub />} />
+                <Route path="/platform" element={<PlatformHub />} />
                 <Route path="/partners" element={<Partners />} />
                 <Route path="/testimonials" element={<Testimonials />} />
                 <Route path="/reviews" element={<Reviews />} />
