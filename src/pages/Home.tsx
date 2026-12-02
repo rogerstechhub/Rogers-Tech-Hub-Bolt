@@ -294,6 +294,27 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Community channel */}
+      <section className="container-content pb-8">
+        <div className="card overflow-hidden border-0 bg-gradient-to-r from-success-700 to-success-600 p-6 sm:p-8 text-white shadow-card">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15">
+                <Users className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-white/75">Join our community</p>
+                <h2 className="mt-1 font-display text-2xl font-bold">Stay connected with Rogers Tech Hub</h2>
+                <p className="mt-2 max-w-2xl text-sm text-white/85">Follow our official WhatsApp Channel for updates, new projects, digital tips and announcements.</p>
+              </div>
+            </div>
+            <a href="https://whatsapp.com/channel/0029VbDrQge5K3zTpuNxju08" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-success-700 transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-success-700">
+              <Globe className="h-4 w-4" aria-hidden="true" /> Follow the channel
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="section">
         <div className="container-content">
