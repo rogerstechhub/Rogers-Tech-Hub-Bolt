@@ -12,6 +12,7 @@ import VisitorTracker from '@/components/VisitorTracker';
 
 // Load page modules only when their routes are visited to keep the initial bundle small.
 const Home = lazy(() => import('@/pages/Home'));
+const GrowthLab = lazy(() => import('@/pages/GrowthLab'));
 const About = lazy(() => import('@/pages/About'));
 const Services = lazy(() => import('@/pages/Services'));
 const ServiceDetail = lazy(() => import('@/pages/ServiceDetail'));
@@ -57,6 +58,7 @@ export default function App() {
             <Suspense fallback={<div className="min-h-[50vh] grid place-items-center px-4 text-sm text-slate-500" role="status" aria-live="polite">Loading page…</div>}>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/growth-lab" element={<GrowthLab />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/services/:slug" element={<ServiceDetail />} />
