@@ -8,7 +8,7 @@ export const SITE = {
   location: 'Uganda',
   developer: 'Rogers',
   social: {
-    github: 'https://github.com/rogerstechhub/Rogershub.github.io',
+    github: 'https://github.com/rogerstechhub/Rogers-Tech-Hub-Bolt',
     twitter: '',
     linkedin: '',
     youtube: '',
