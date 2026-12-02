@@ -58,12 +58,12 @@ export default function Navbar() {
             </NavLink>
           ))}
           <div className="relative" onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}>
-            <button className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-fg-soft hover:text-fg hover:bg-bg-soft">
+            <button type="button" aria-haspopup="true" aria-expanded={moreOpen} aria-controls="nav-more-menu" onClick={() => setMoreOpen(v => !v)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-fg-soft hover:text-fg hover:bg-bg-soft">
               More <ChevronDown className="h-4 w-4" />
             </button>
             {moreOpen && (
               <div className="absolute right-0 top-full w-56 pt-2">
-                <div className="card p-2 grid grid-cols-1 gap-0.5">
+                <div id="nav-more-menu" className="card p-2 grid grid-cols-1 gap-0.5">
                   {more.map(n => (
                     <NavLink key={n.to} to={n.to} className={({ isActive }) => cn('rounded-lg px-3 py-2 text-sm', isActive ? 'text-accent bg-bg-soft' : 'text-fg-soft hover:text-fg hover:bg-bg-soft')}>
                       {n.label}
@@ -85,14 +85,14 @@ export default function Navbar() {
             <Link to="/login" className="btn-outline hidden sm:inline-flex">Sign in</Link>
           )}
           <Link to="/project-planner" className="btn-primary hidden md:inline-flex">Start a project</Link>
-          <button className="lg:hidden btn-ghost p-2" onClick={() => setOpen(v => !v)} aria-label="Menu">
+          <button type="button" className="lg:hidden btn-ghost p-2" onClick={() => setOpen(v => !v)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-navigation">
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </nav>
 
       {open && (
-        <div className="lg:hidden fixed inset-0 top-16 z-40 bg-bg overflow-y-auto animate-fade-in">
+        <div id="mobile-navigation" className="lg:hidden fixed inset-0 top-16 z-40 bg-bg overflow-y-auto animate-fade-in">
           <div className="container-content py-6 grid gap-1">
             {NAV.map(n => (
               <NavLink key={n.to} to={n.to} onClick={() => setOpen(false)} className={({ isActive }) => cn('rounded-xl px-4 py-3 text-base font-medium', isActive ? 'text-accent bg-bg-soft' : 'text-fg hover:bg-bg-soft')}>
