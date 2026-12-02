@@ -56,13 +56,13 @@ export default function AIAssistant() {
       <button
         onClick={() => setOpen(v => !v)}
         aria-label="Open Rogers Tech Hub Assistant"
-        className="fixed bottom-5 left-5 z-40 btn-secondary h-14 w-14 rounded-full shadow-card"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-5 z-40 btn-secondary h-14 w-14 rounded-full shadow-card"
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-6 w-6" />}
       </button>
 
       {open && (
-        <div className="fixed bottom-24 left-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm max-h-[calc(100dvh-7.5rem)] card overflow-hidden flex flex-col animate-fade-up">
+        <div className="fixed bottom-[calc(10rem+env(safe-area-inset-bottom))] left-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm max-h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] card overflow-hidden flex flex-col animate-fade-up">
           <div className="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-9 w-9 rounded-full bg-accent-600 grid place-items-center"><Sparkles className="h-5 w-5" /></div>
