@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Check, ArrowRight, ArrowLeft, HelpCircle } from 'lucide-react';
-import * as Icons from 'lucide-react';
+import { SERVICE_ICONS } from '@/lib/service-icons';
 import Seo from '@/components/Seo';
 import { getService, SERVICES } from '@/data/services';
 import { formatMoney } from '@/lib/utils';
@@ -11,7 +11,7 @@ export default function ServiceDetail() {
   const { slug } = useParams();
   const service = slug ? getService(slug) : undefined;
   if (!service) return <NotFound />;
-  const Icon = (Icons as unknown as Record<string, any>)[service.icon] || Icons.Code2;
+  const Icon = SERVICE_ICONS[service.icon] || SERVICE_ICONS.Code2;
   const related = SERVICES.filter(s => s.slug !== service.slug).slice(0, 3);
 
   return (
