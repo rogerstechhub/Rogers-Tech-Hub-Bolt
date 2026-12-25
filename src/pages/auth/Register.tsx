@@ -42,7 +42,7 @@ export default function Register() {
     setError(null);
     setNotice('');
     const token = code.replace(/\s/g, '');
-    if (!/^\\d{6,8}$/.test(token)) { setError('Enter the verification code from your email.'); return; }
+    if (!/^\d{6,8}$/.test(token)) { setError('Enter the verification code from your email.'); return; }
     setLoading(true);
     try {
       const { data, error: verifyError } = await supabase.auth.verifyOtp({
