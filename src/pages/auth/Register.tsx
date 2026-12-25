@@ -41,7 +41,7 @@ export default function Register() {
     e.preventDefault();
     setError(null);
     setNotice('');
-    const token = code.replace(/\\s/g, '');
+    const token = code.replace(/\s/g, '');
     if (!/^\\d{6,8}$/.test(token)) { setError('Enter the verification code from your email.'); return; }
     setLoading(true);
     try {
@@ -115,7 +115,7 @@ export default function Register() {
               <form onSubmit={verify} className="grid gap-4">
                 <div>
                   <label className="label" htmlFor="r-code">Email verification code</label>
-                  <input id="r-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} required value={code} onChange={e => setCode(e.target.value.replace(/\\D/g, '').slice(0, 8))} className="input text-center tracking-[0.3em] text-xl" placeholder="000000" />
+                  <input id="r-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))} className="input text-center tracking-[0.3em] text-xl" placeholder="000000" />
                 </div>
                 <button className="btn-primary w-full" disabled={loading}>{loading ? 'Verifying…' : 'Verify email and continue'}</button>
                 <button type="button" onClick={resend} disabled={loading} className="btn-outline w-full">{loading ? 'Please wait…' : 'Resend verification code'}</button>
